@@ -18,7 +18,7 @@ import {
   PushReporter,
   pushFlowData,
 } from './push';
-import type { AppStateName, Runtime } from './runtime';
+import type { AppInfo, AppStateName, Runtime } from './runtime';
 import { SDK_VERSION } from './version';
 
 export interface AsyncStorageLike {
@@ -36,7 +36,9 @@ export interface PushFlowOptions {
   apiKey: string;
   apiUrl?: string;
   storage: AsyncStorageLike;
-  app?: { id?: string; version?: string; build?: string };
+  /** Overrides the app id, version and build the SDK reads from the app itself. */
+  app?: AppInfo;
+  /** Overrides the manufacturer and model the SDK reads from the phone. */
   device?: { manufacturer?: string; model?: string };
   push?: PushAdapter;
   apnsEnvironment?: 'sandbox' | 'production';
@@ -79,6 +81,15 @@ export interface PushFlowNative {
 
 const INITIAL_LINK_GRACE = 1_500;
 
+/** The entries that have a value, so an option left empty does not hide what the SDK read. */
+function defined<T extends object>(values: T | undefined): Partial<T> {
+  return Object.fromEntries(
+    Object.entries(values ?? {}).filter(
+      ([, value]) => value !== undefined && value !== ''
+    )
+  ) as Partial<T>;
+}
+
 export function createClient(
   options: PushFlowOptions,
   runtime: Runtime
@@ -102,24 +113,22 @@ export function createClient(
     remove: (key) => options.storage.removeItem(key),
   };
   const info = runtime.info();
+  const app: AppInfo = { ...info.app, ...defined(options.app) };
+  const device = defined({
+    manufacturer: info.manufacturer,
+    model: info.model,
+    ...defined(options.device),
+  });
   let installationId = '';
   let sessions: Sessions | undefined;
   const staticContext: Properties = {
     library: { name: 'pushflow-react-native', version: SDK_VERSION },
-    app: { ...(options.app ?? {}) },
+    app: { ...app },
     os: {
       name: info.os === 'ios' ? 'iOS' : 'Android',
       version: info.osVersion,
     },
-    device: {
-      type: info.os,
-      ...((options.device?.manufacturer ?? info.manufacturer)
-        ? { manufacturer: options.device?.manufacturer ?? info.manufacturer }
-        : {}),
-      ...((options.device?.model ?? info.model)
-        ? { model: options.device?.model ?? info.model }
-        : {}),
-    },
+    device: { type: info.os, ...device },
     ...(runtime.locale() ? { locale: runtime.locale() } : {}),
     ...(runtime.timezone() ? { timezone: runtime.timezone() } : {}),
     ...options.context,
@@ -202,16 +211,9 @@ export function createClient(
           sandbox,
         }
       : null,
-    app: { ...(options.app ?? {}) },
+    app: { ...app },
     os: { version: info.osVersion },
-    device: {
-      ...((options.device?.manufacturer ?? info.manufacturer)
-        ? { manufacturer: options.device?.manufacturer ?? info.manufacturer }
-        : {}),
-      ...((options.device?.model ?? info.model)
-        ? { model: options.device?.model ?? info.model }
-        : {}),
-    },
+    device: { ...device },
     ...(runtime.locale() ? { locale: runtime.locale() } : {}),
     ...(runtime.timezone() ? { timezone: runtime.timezone() } : {}),
     sdkVersion: SDK_VERSION,
@@ -284,8 +286,8 @@ export function createClient(
         storage,
         firstLaunch,
         knownDevice === true,
-        options.app?.version,
-        options.app?.build
+        app.version,
+        app.build
       );
       if (change) await client.track(change.event, change.properties);
       sessions = new Sessions(

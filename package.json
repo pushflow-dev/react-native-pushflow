@@ -1,6 +1,6 @@
 {
   "name": "react-native-pushflow",
-  "version": "0.2.0",
+  "version": "1.1.0",
   "description": "PushFlow SDK for React Native apps: events, screens, identity, app lifecycle, push notifications (FCM and APNs) and in-app messages",
   "main": "./lib/module/index.js",
   "types": "./lib/typescript/src/index.d.ts",

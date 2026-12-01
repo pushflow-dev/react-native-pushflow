@@ -21,6 +21,11 @@ For push notifications, also install one of:
 
 Requires `react` ≥ 18.2 and `react-native` ≥ 0.74.
 
+The SDK records the platform, OS version, app id, version and build, and the device model on its own. React
+Native does not expose the app version (nor the model on iOS), so the SDK reads them from `expo-application`
+and `expo-device` or `react-native-device-info`, whichever the app has. Apps with `expo-notifications` already
+have `expo-application`. These are not dependencies of the SDK, and nothing needs to be passed to it.
+
 ## Set up
 
 Create the SDK once, at module level:
@@ -93,7 +98,7 @@ instead, use `pushflow.onLink(listener)` and `pushflow.getInitialLink()`.
 | `apiKey`          | required                  | Public key from the dashboard                         |
 | `storage`         | required                  | AsyncStorage, or any `getItem`/`setItem`/`removeItem` |
 | `push`            | —                         | Push adapter (see above)                              |
-| `app`, `device`   | —                         | App id, version and build; device model               |
+| `app`, `device`   | read from the app         | Override the app id, version, build or device model   |
 | `trackLifecycle`  | `true`                    | Automatic install, update and open events             |
 | `inApp`           | `true`                    | `false` turns in-app messages off                     |
 | `apiUrl`          | `https://api.pushflow.ir` | Backend origin                                        |

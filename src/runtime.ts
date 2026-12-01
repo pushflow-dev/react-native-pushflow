@@ -1,10 +1,20 @@
 export type AppStateName = 'active' | 'background' | 'inactive' | 'unknown';
 
+export interface AppInfo {
+  /** Bundle id (iOS) or application id (Android). */
+  id?: string;
+  /** Version name, such as `1.4.0`. */
+  version?: string;
+  /** Build number: iOS `CFBundleVersion`, Android `versionCode`. */
+  build?: string;
+}
+
 export interface PlatformInfo {
   os: 'ios' | 'android';
   osVersion: string;
   manufacturer?: string;
   model?: string;
+  app: AppInfo;
   isDev: boolean;
 }
 

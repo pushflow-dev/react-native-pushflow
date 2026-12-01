@@ -92,6 +92,34 @@ describe('React Native SDK', () => {
       });
     });
 
+    it('reads the app and device itself; options override single fields', async () => {
+      const read = { id: 'ir.shop.app', version: '3.0.0', build: '300' };
+      const { client } = await start(
+        { app: undefined },
+        fakeRuntime('android', false, read)
+      );
+      await client.flush();
+      expect(backend.to('/v1/sdk/devices')[0]!.body).toMatchObject({
+        app: read,
+        device: { manufacturer: 'Google', model: 'Phone' },
+      });
+      expect(backend.events()[0]).toMatchObject({
+        event: 'pf_app_installed',
+        properties: { version: '3.0.0', build: '300' },
+        context: { app: read },
+      });
+
+      backend.calls.length = 0;
+      await start(
+        { app: { build: '301', version: undefined }, device: { model: 'X' } },
+        fakeRuntime('android', false, read)
+      );
+      expect(backend.to('/v1/sdk/devices')[0]!.body).toMatchObject({
+        app: { id: 'ir.shop.app', version: '3.0.0', build: '301' },
+        device: { manufacturer: 'Google', model: 'X' },
+      });
+    });
+
     it('sends a registration only when something changed or once a day', async () => {
       const storage = new MemoryAsyncStorage();
       const runtime = fakeRuntime();

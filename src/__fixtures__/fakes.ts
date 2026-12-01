@@ -1,7 +1,7 @@
 import { jest } from '@jest/globals';
 import type { AsyncStorageLike } from '../client';
 import type { PushAdapter, PushNotification } from '../push';
-import type { AppStateName, Runtime } from '../runtime';
+import type { AppInfo, AppStateName, Runtime } from '../runtime';
 
 export class MemoryAsyncStorage implements AsyncStorageLike {
   readonly values = new Map<string, string>();
@@ -26,7 +26,8 @@ export interface FakeRuntime extends Runtime {
 
 export function fakeRuntime(
   os: 'ios' | 'android' = 'android',
-  isDev = false
+  isDev = false,
+  app: AppInfo = {}
 ): FakeRuntime {
   const listeners = new Set<(state: AppStateName) => void>();
   const opened: string[] = [];
@@ -38,6 +39,7 @@ export function fakeRuntime(
       osVersion: os === 'ios' ? '18.1' : '14',
       manufacturer: os === 'ios' ? 'Apple' : 'Google',
       model: 'Phone',
+      app,
       isDev,
     }),
     appState: () => 'active',
