@@ -1,6 +1,6 @@
 {
   "name": "react-native-pushflow",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "PushFlow SDK for React Native apps: events, screens, identity, app lifecycle, push notifications (FCM and APNs) and in-app messages",
   "main": "./lib/module/index.js",
   "types": "./lib/typescript/src/index.d.ts",
@@ -53,7 +53,7 @@
   ],
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/mohamadnavabi/react-native-pushflow.git"
+    "url": "git+https://github.com/pushflow-dev/react-native-pushflow.git"
   },
   "author": "PushFlow (https://pushflow.ir)",
   "license": "MIT",
